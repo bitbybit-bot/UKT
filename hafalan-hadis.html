@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Hafalan Hadis dan Doa</title>
+<style>
+:root{--ink:#1e1b4b;--muted:#64748b;--line:#e5e7f5;--green:#059669;--red:#e11d48;--gold:#f59e0b;--violet:#6d28d9;--teal:#0e7490}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(circle at 10% 0%,#ede9fe 0,transparent 40%),radial-gradient(circle at 100% 20%,#cffafe 0,transparent 40%),linear-gradient(180deg,#f5f3ff,#ecfeff 60%,#fefce8);color:var(--ink);padding:10px 10px 40px;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(76,29,149,.08)}
+.hero{background:linear-gradient(135deg,#4c1d95,#6d28d9 45%,#0e7490);color:#fff;border:0;position:relative;overflow:hidden}
+.hero:after{content:"☪";position:absolute;right:-8px;top:-34px;font-size:9rem;opacity:.12}
+.hero h1{font-size:1.3rem;position:relative}.hero p{font-size:.82rem;opacity:.92;margin-top:2px;position:relative}
+.rankbox{margin-top:12px;background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px;position:relative}
+.rankrow{display:flex;align-items:center;gap:10px}
+.rankico{font-size:2.2rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.rankname{font-weight:900;font-size:1.05rem}.ranksub{font-size:.75rem;opacity:.9}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fde68a,#f59e0b);border-radius:99px;transition:width .8s}
+.tabs{display:flex;gap:6px;background:#f1f0fb;border-radius:16px;padding:5px;margin-bottom:10px}
+.tab{flex:1;border:0;border-radius:12px;padding:10px 6px;font-weight:800;font-size:.85rem;background:transparent;color:var(--muted);cursor:pointer}
+.tab.on{background:#fff;color:var(--violet);box-shadow:0 2px 8px rgba(76,29,149,.18)}
+select,textarea{width:100%;padding:11px;border-radius:14px;border:2px solid var(--line);font-size:.95rem;background:#faf9ff;color:var(--ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#ede9fe,#cffafe);cursor:pointer;user-select:none}
+.toggle b{font-size:.95rem}.toggle small{display:block;color:var(--muted);font-size:.75rem;margin-top:1px}
+.sw{position:relative;width:54px;height:30px;flex:none;border-radius:99px;background:#cbd5e1;transition:.2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:.2s}
+.toggle.on .sw{background:var(--violet)}.toggle.on .sw:after{left:27px}
+.msg{font-size:.82rem;line-height:1.5;color:var(--muted)}
+.warn{background:#fff7ed;border:2px solid #fed7aa;border-radius:14px;padding:10px;font-size:.85rem;line-height:1.5;margin-bottom:12px}
+.hidden{display:none!important}
+.recwrap{text-align:center;padding:6px 0 2px}
+.mic{position:relative;width:104px;height:104px;border-radius:50%;border:0;cursor:pointer;font-size:2.6rem;color:#fff;background:linear-gradient(135deg,#7c3aed,#0e7490);box-shadow:0 10px 24px rgba(109,40,217,.4);transition:transform .15s}
+.mic:active{transform:scale(.94)}
+.mic.rec{background:linear-gradient(135deg,#e11d48,#f97316);animation:beat 1.1s infinite}
+@keyframes beat{0%,100%{box-shadow:0 0 0 0 rgba(225,29,72,.5)}50%{box-shadow:0 0 0 22px rgba(225,29,72,0)}}
+.miclabel{font-weight:900;margin-top:10px;font-size:1rem}
+.live{direction:rtl;text-align:right;font-size:1.1rem;color:var(--muted);min-height:1.6em;margin-top:10px;font-family:"Amiri","Noto Naskh Arabic",serif}
+.live.id{direction:ltr;text-align:left;font-family:inherit;font-size:.95rem}
+.opt{margin-top:8px}
+.opt label{font-size:.85rem}
+.result{text-align:center;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+.ring{width:150px;height:150px;margin:0 auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+.ring .bg{stroke:#ede9fe}.ring .fg{stroke:var(--green);stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset 1s,stroke .3s}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.8rem;font-weight:900}
+.attrank{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;font-weight:900;color:#fff;background:linear-gradient(135deg,#7c3aed,#0e7490)}
+.stars{font-size:1.8rem;margin-top:6px}
+.fb{font-weight:800;margin-top:6px}
+.xpgain{margin-top:8px;font-weight:900;color:var(--gold)}
+.sechead{display:flex;align-items:center;gap:8px;font-weight:900;font-size:1rem;margin-bottom:8px}
+.sechead span{font-size:1.3rem}
+.arab{direction:rtl;text-align:right;font-family:"Amiri","Scheherazade New","Traditional Arabic","Noto Naskh Arabic",serif;font-size:1.8rem;line-height:2.5}
+.indo{font-size:1.05rem;line-height:1.8}
+.line{padding:3px 0;border-bottom:1px dashed var(--line)}.line:last-child{border:0}
+.w{padding:0 3px;border-radius:6px;transition:.2s;display:inline-block}
+.w.ok{background:#d1fae5;color:#065f46}.w.no{background:#ffe4e6;color:#9f1239}
+.blur .w:not(.ok):not(.no){filter:blur(9px);user-select:none}
+.src{font-size:.78rem;color:var(--muted);margin-top:8px;font-weight:700}
+.legend{font-size:.78rem;color:var(--muted);margin-top:10px;line-height:1.5}
+.confetti{position:fixed;top:-20px;font-size:1.4rem;pointer-events:none;animation:fall 2.4s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+.chip{display:inline-block;font-size:.72rem;font-weight:800;background:#ede9fe;color:var(--violet);padding:3px 9px;border-radius:99px;margin-left:6px}
+.lbl{display:block;font-size:.78rem;font-weight:800;color:var(--muted);margin:0 0 4px 2px}
+body.doa .hero{background:linear-gradient(135deg,#065f46,#0d9488 50%,#0369a1)}
+body.doa .tab.on{color:#0d9488}body.doa .toggle.on .sw{background:#0d9488}
+body.doa .mic{background:linear-gradient(135deg,#059669,#0369a1);box-shadow:0 10px 24px rgba(5,150,105,.4)}
+body.doa .mic.rec{background:linear-gradient(135deg,#e11d48,#f97316)}
+body.doa .attrank{background:linear-gradient(135deg,#059669,#0369a1)}
+.miss{background:#ffedd5!important;color:#9a3412!important;box-shadow:0 0 0 2px #fb923c}
+.stat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.stat span{background:#f5f3ff;border-radius:99px;padding:5px 12px;font-size:.78rem;font-weight:800;color:var(--violet)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="card hero">
+    <h1 id="title">🌙 Kuis Hafalan Hadis &amp; Doa</h1>
+    <p>Pilih hafalan, rekam suaramu, kumpulkan poin dan naik rank!</p>
+    <div class="rankbox">
+      <div class="rankrow">
+        <div class="rankico" id="rIco">🌱</div>
+        <div style="flex:1"><div class="rankname" id="rName">Pemula</div><div class="ranksub" id="rSub"></div></div>
+        <div style="text-align:right;font-weight:900"><span id="xp">0</span><div class="ranksub">poin</div></div>
+      </div>
+      <div class="bar"><i id="rBar"></i></div>
+    </div>
+  </header>
+
+  <div class="warn hidden" id="noSR"></div>
+
+  <section class="card">
+    <div class="tabs">
+      <button class="tab on" id="tabAr">🕌 Hafal Teks (Arab)</button>
+      <button class="tab" id="tabId">📖 Hafal Arti (Indonesia)</button>
+    </div>
+    <label class="lbl" for="cat">Jenis hafalan</label>
+    <select id="cat" aria-label="Pilih jenis hafalan"><option value="hadis">📜 Hadis</option><option value="doa">🤲 Doa</option></select>
+    <label class="lbl" for="pick" style="margin-top:8px" id="pickLbl">Pilih hadis</label>
+    <select id="pick" aria-label="Pilih hafalan"></select>
+    <div id="customBox" class="hidden" style="margin-top:8px">
+      <textarea id="cAr" rows="3" dir="rtl" placeholder="Tempel teks Arab di sini."></textarea>
+      <textarea id="cId" rows="3" style="margin-top:6px" placeholder="Tempel arti berbahasa Indonesia di sini."></textarea>
+    </div>
+    <div class="toggle" id="hideTog" role="switch" aria-checked="false" tabindex="0">
+      <div><b>🙈 Sembunyikan teks</b><small>Teks di bagian bawah halaman diburamkan, jadi kamu mengingat sendiri.</small></div>
+      <div class="sw"></div>
+    </div>
+    <p class="msg" id="best" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card">
+    <div class="recwrap">
+      <button class="mic" id="recBtn" aria-label="Mulai rekam">🎤</button>
+      <div class="miclabel" id="micLabel">Ketuk untuk mulai merekam</div>
+      <div class="msg" id="state"></div>
+    </div>
+    <div class="live" id="live"></div>
+    <div class="opt"><label><input type="checkbox" id="keepRec"> 💾 Simpan rekaman agar bisa diputar ulang</label></div>
+    <audio id="player" controls class="hidden" style="width:100%;margin-top:8px"></audio>
+  </section>
+
+  <section class="card result hidden" id="result">
+    <div class="ring"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="65"/><circle class="fg" id="fg" cx="75" cy="75" r="65"/></svg><div class="num" id="score">0</div></div>
+    <div class="attrank" id="attRank"></div>
+    <div class="stars" id="stars"></div>
+    <div class="fb" id="fb"></div>
+    <div class="msg" id="detail" style="margin-top:4px"></div>
+    <div class="stat" id="stat"></div>
+    <div class="xpgain" id="xpGain"></div>
+    <p class="legend">Hijau = kata benar dan urut. Merah = salah, terlewat, atau tidak urut. Oranye = tempat pertama kali hafalanmu keliru. Lihat kata-katanya di bagian paling bawah halaman. Penilaian ketat: kata harus urut dari awal sampai akhir, kata tambahan mengurangi nilai. Harakat dan tajwid tetap dinilai oleh guru.</p>
+  </section>
+
+  <section class="card" id="textCard">
+    <div class="sechead"><span id="ico1">🕌</span> <span id="h1t">Teks Hadis</span> <span id="mark1" class="chip hidden">dinilai</span></div>
+    <div class="arab" id="arBox"></div>
+    <div class="src" id="src"></div>
+  </section>
+
+  <section class="card" id="idCard">
+    <div class="sechead"><span>📖</span> <span id="h2t">Arti Hadis</span> <span id="mark2" class="chip hidden">dinilai</span></div>
+    <div class="indo" id="idBox"></div>
+  </section>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const CUSTOM=-1;
+/* Teks Arab ditulis dari ingatan: cocokkan dengan kitab hadis sebelum dipakai menilai murid. */
+const H=[
+{t:"Tawadhu (rendah hati)",src:"HR. Abu Nu'aim, Shahih, Shahih Al Jaami' No. 6162",
+ ar:["مَنْ تَوَاضَعَ لِلَّهِ رَفَعَهُ اللَّهُ"],
+ id:["Barangsiapa yang tawadhu karena Allah, maka Allah akan mengangkat derajatnya."]},
+{t:"Tempat yang dicintai Allah",src:"HR. Muslim no. 671",
+ ar:["أَحَبُّ الْبِلَادِ إِلَى اللَّهِ مَسَاجِدُهَا"],
+ id:["Tempat yang paling dicintai Allah di muka bumi adalah masjid-masjidnya."]},
+{t:"Sedekah tidak mengurangi harta",src:"HR. Muslim",
+ ar:["مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ"],
+ id:["Sedekah itu tidaklah mengurangi harta."]},
+{t:"Surga di bawah telapak kaki ibu",src:"Hadis tentang berbakti kepada ibu",
+ ar:["الْجَنَّةُ تَحْتَ أَقْدَامِ الْأُمَّهَاتِ"],
+ id:["Surga itu di bawah telapak kaki ibu."]},
+{t:"Niat",src:"HR. Bukhari dan Muslim",
+ ar:["إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ"],
+ id:["Sesungguhnya amal itu tergantung niatnya."]},
+{t:"Sabar di awal musibah",src:"HR. Bukhari",
+ ar:["إِنَّمَا الصَّبْرُ عِنْدَ الصَّدْمَةِ الْأُولَى"],
+ id:["Sesungguhnya sabar adalah ketika di awal musibah."]}
+];
+
+const D=[
+{t:"Selalu diberikan kesehatan",src:"Doa memohon kesehatan",
+ ar:["اللَّهُمَّ عَافِنِي فِي بَدَنِي","اللَّهُمَّ عَافِنِي فِي سَمْعِي","اللَّهُمَّ عَافِنِي فِي بَصَرِي"],
+ id:["Ya Allah, berilah keselamatan pada badanku.","Ya Allah, berilah keselamatan pada pendengaranku.","Ya Allah, berilah keselamatan pada penglihatanku."]},
+{t:"Doa Nabi Ayyub",src:"QS. Al-Anbiya: 83",
+ ar:["وَأَيُّوبَ إِذْ نَادَىٰ رَبَّهُ أَنِّي مَسَّنِيَ الضُّرُّ","وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ"],
+ id:["Dan (ingatlah kisah) Ayyub, ketika ia menyeru Tuhannya: \"(Ya Tuhanku), sesungguhnya aku telah ditimpa penyakit","dan Engkau adalah Tuhan Yang Maha Penyayang di antara semua penyayang.\""]},
+{t:"Panjang umur, harta, anak, dan baiknya amal",src:"Doa meminta panjang umur, banyak harta dan anak, juga baiknya amal",
+ ar:["اللَّهُمَّ أَكْثِرْ مَالِي وَوَلَدِي وَبَارِكْ لِي فِيمَا أَعْطَيْتَنِي","وَأَطِلْ حَيَاتِي عَلَى طَاعَتِكَ وَأَحْسِنْ عَمَلِي وَاغْفِرْ لِي"],
+ id:["Ya Allah, perbanyaklah hartaku dan anakku, serta berkahilah karunia yang Engkau berikan kepadaku.","Panjangkanlah umurku dalam ketaatan kepada-Mu. Perbaguslah amalku, dan ampunilah dosa-dosaku."]},
+{t:"Lupa saat makan dan minum",src:"HR. Abu Daud dan Tirmidzi. Dibaca jika lupa membaca Bismillah di awal makan atau minum",
+ ar:["بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ"],
+ id:["Dengan menyebut nama Allah pada awal dan akhirnya."]},
+{t:"Kekuatan untuk beribadah",src:"Doa memohon kekuatan beribadah",
+ ar:["اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ"],
+ id:["Ya Allah, tolonglah aku agar selalu berdzikir (mengingat-Mu), bersyukur kepada-Mu, dan memperbagus ibadah kepada-Mu."]},
+{t:"Agar amalan diterima",src:"Doa memohon amalan diterima",
+ ar:["رَبَّنَا تَقَبَّلْ مِنَّا","إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ"],
+ id:["Ya Tuhan kami, terimalah (amal) dari kami.","Sungguh, Engkaulah Yang Maha Mendengar, Maha Mengetahui."]}
+];
+const SETS={hadis:H,doa:D};
+let cat="hadis";
+
+/* ===== penilaian ===== */
+const THRESH=0.85;   // kemiripan minimal per kata (lebih ketat)
+function normAr(s){
+  return s.replace(/[ـً-ٰٟۖ-ۭ]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[^ء-ي\s]/g," ").replace(/\s+/g," ").trim();
+}
+function normId(s){
+  return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/['’`"]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+}
+const norm=s=>mode==="ar"?normAr(s):normId(s);
+function lev(a,b){
+  const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);
+  for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[m][n];
+}
+const sim=(a,b)=>a===b?1:1-lev(a,b)/Math.max(a.length,b.length,1);
+function compare(refWords,hypText){
+  // satu kata teks bisa terdiri dari beberapa kata ucapan (mis. "Al-Qur'an" => "al quran")
+  const ref=[],owner=[];
+  refWords.forEach((w,k)=>{const t=norm(w).split(" ").filter(Boolean);(t.length?t:[""]).forEach(x=>{ref.push(x);owner.push(k)})});
+  const hyp=norm(hypText).split(" ").filter(Boolean);
+  const m=ref.length,n=hyp.length,dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
+    dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],sim(ref[i-1],hyp[j-1])>=THRESH?dp[i-1][j-1]+1:0);
+  const ok=Array(m).fill(false);let i=m,j=n;
+  while(i>0&&j>0){
+    if(sim(ref[i-1],hyp[j-1])>=THRESH&&dp[i][j]===dp[i-1][j-1]+1){ok[i-1]=true;i--;j--;}
+    else if(dp[i-1][j]>=dp[i][j-1])i--;else j--;
+  }
+  const matched=ok.filter(Boolean).length,extra=Math.max(0,n-matched);
+  // kata benar berturut-turut dari awal, dan tempat pertama kali keliru
+  let streak=0;while(streak<m&&ok[streak])streak++;
+  // kata yang urut tetapi "melompat" (ada kata terlewat di antaranya) dihitung sebagai lompatan
+  let skips=0,seen=false;for(let q=0;q<m;q++){if(ok[q]){if(seen&&q>0&&!ok[q-1])skips++;seen=true}}
+  const raw=m?matched/m:0;
+  let score=raw-Math.min(0.5,0.7*extra/Math.max(m,1))-Math.min(0.2,0.03*skips);
+  score=Math.max(0,Math.round(score*100));
+  if(m&&!ok[0])score=Math.min(score,75);        // harus mulai dari kata pertama
+  if(m&&!ok[m-1])score=Math.min(score,90);      // harus sampai kata terakhir
+  if(matched<m)score=Math.min(score,99);        // 100 hanya jika semua kata benar
+  const cnt=Array(refWords.length).fill(0),hit=Array(refWords.length).fill(0);
+  owner.forEach((k,i)=>{cnt[k]++;if(ok[i])hit[k]++});
+  const okW=cnt.map((c,k)=>c>0&&hit[k]===c);
+  const firstBad=okW.indexOf(false);
+  return {ok:okW,matched,extra,total:m,score,heard:n,streak,firstBad,streakWords:firstBad<0?refWords.length:firstBad};
+}
+
+/* ===== rank ===== */
+const RANKS=[
+ {p:0,ico:"🌱",n:"Pemula"},{p:.08,ico:"📗",n:"Santri Rajin"},{p:.22,ico:"🌟",n:"Penghafal Handal"},
+ {p:.42,ico:"🏅",n:"Pejuang Sunnah"},{p:.65,ico:"🏆",n:"Hafiz Cilik"},{p:.88,ico:"💎",n:"Mutiara Hadis"}];
+const MAXXP=(H.length+D.length)*200;
+const attemptRank=s=>s>=98?"💎 Mutiara Hadis":s>=90?"🏆 Hafiz Cilik":s>=75?"🌟 Penghafal Handal":s>=55?"📗 Santri Rajin":s>=30?"🌱 Terus Berlatih":"💪 Ayo Coba Lagi";
+const key=(m,k,c)=>(c==="doa"?"dd_":"hd_")+m+"_"+k;
+const getB=(m,k,c=cat)=>{try{return +localStorage.getItem(key(m,k,c))||0}catch(e){return 0}};
+function totalXP(){let t=0;for(const c of ["hadis","doa"])for(let k=0;k<SETS[c].length;k++)t+=getB("ar",k,c)+getB("id",k,c);return t}
+function renderRank(){
+  const xp=totalXP();let r=0;
+  RANKS.forEach((x,i)=>{if(xp>=x.p*MAXXP)r=i});
+  const cur=RANKS[r],nx=RANKS[r+1];
+  $("rIco").textContent=cur.ico;$("rName").textContent=cur.n;$("xp").textContent=xp;
+  if(nx){
+    const a=cur.p*MAXXP,b=nx.p*MAXXP;
+    $("rBar").style.width=Math.min(100,(xp-a)/(b-a)*100)+"%";
+    $("rSub").textContent="Tinggal "+Math.ceil(b-xp)+" poin lagi menuju "+nx.ico+" "+nx.n;
+  }else{$("rBar").style.width="100%";$("rSub").textContent="Rank tertinggi! Masya Allah 🎉"}
+  return r;
+}
+
+/* ===== state & tampilan ===== */
+let mode="ar",cur=0,words=[],rec=null,recording=false,finalText="",stream=null,mr=null,chunks=[],stopTimer=null,hidden=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+function lines(m){
+  if(cur===CUSTOM){const el=m==="ar"?$("cAr"):$("cId");return el.value.split("\n").map(s=>s.trim()).filter(Boolean)}
+  return SETS[cat][cur][m];
+}
+function buildBox(box,arr,scored){
+  box.replaceChildren();const out=[];
+  arr.forEach(l=>{
+    const d=document.createElement("div");d.className="line";
+    l.split(/\s+/).filter(Boolean).forEach(w=>{const s=document.createElement("span");s.className="w";s.textContent=w;d.append(s," ");if(scored)out.push(s)});
+    box.appendChild(d);
+  });
+  return out;
+}
+function renderText(){
+  words=buildBox(mode==="ar"?$("arBox"):$("idBox"),lines(mode),true);
+  buildBox(mode==="ar"?$("idBox"):$("arBox"),lines(mode==="ar"?"id":"ar"),false);
+  $("src").textContent=cur===CUSTOM?"":SETS[cat][cur].src;
+  $("mark1").classList.toggle("hidden",mode!=="ar");$("mark2").classList.toggle("hidden",mode!=="id");
+  $("live").className="live"+(mode==="id"?" id":"");$("live").textContent="";
+  applyBlur();
+  $("result").classList.add("hidden");
+  showBest();
+}
+function applyBlur(){$("textCard").classList.toggle("blur",hidden);$("idCard").classList.toggle("blur",hidden)}
+function showBest(){
+  if(cur===CUSTOM){$("best").textContent="";return}
+  const b=getB(mode,cur);
+  $("best").textContent=b?"Nilai terbaikmu untuk ini: "+b:"Belum pernah dicoba. Ayo mulai!";
+}
+function fillPick(){
+  const s=$("pick");s.replaceChildren();
+  SETS[cat].forEach((h,k)=>{const a=getB("ar",k),b=getB("id",k);s.add(new Option((k+1)+". "+h.t+(a||b?"  ("+(a?"🕌"+a:"")+(a&&b?" ":"")+(b?"📖"+b:"")+")":""),k))});
+  s.add(new Option("✏️ Teks sendiri (tempel)",CUSTOM));
+  s.value=cur;
+}
+function setMode(m){
+  if(recording)return;mode=m;
+  $("tabAr").classList.toggle("on",m==="ar");$("tabId").classList.toggle("on",m==="id");
+  renderText();
+}
+function setHidden(v){
+  hidden=v;$("hideTog").classList.toggle("on",v);$("hideTog").setAttribute("aria-checked",v);applyBlur();
+}
+
+function setCat(c){
+  if(recording)return;cat=c;cur=0;$("cat").value=c;
+  document.body.classList.toggle("doa",c==="doa");
+  const d=c==="doa";
+  $("pickLbl").textContent=d?"Pilih doa":"Pilih hadis";
+  $("h1t").textContent=d?"Teks Doa":"Teks Hadis";$("h2t").textContent=d?"Arti Doa":"Arti Hadis";
+  $("ico1").textContent=d?"🤲":"🕌";
+  $("customBox").classList.add("hidden");
+  fillPick();renderText();
+}
+
+/* ===== suara ===== */
+function problem(){
+  if(!SR)return "Browser ini tidak mendukung pengenalan suara. Buka halaman ini di Chrome (jangan lewat WhatsApp atau pratinjau file).";
+  if(location.protocol==="file:")return "File ini dibuka langsung dari penyimpanan, sehingga mikrofon ditolak. Unggah ke GitHub Pages lalu buka alamat https:// di Chrome.";
+  if(!window.isSecureContext)return "Mikrofon hanya bisa dipakai di alamat https://. Buka lewat GitHub Pages.";
+  return "";
+}
+async function start(){
+  const pr=problem();
+  if(pr){$("state").textContent=pr;$("noSR").textContent=pr;$("noSR").classList.remove("hidden");return}
+  if(!words.length)return;
+  finalText="";$("live").textContent="";$("result").classList.add("hidden");$("player").classList.add("hidden");
+  words.forEach(w=>w.classList.remove("ok","no","miss"));$("stat").innerHTML="";applyBlur();
+  chunks=[];
+  if($("keepRec").checked){
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(stream);mr.ondataavailable=e=>chunks.push(e.data);mr.start()}catch(e){mr=null}
+  }
+  rec=new SR();rec.lang=mode==="ar"?"ar-SA":"id-ID";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal)finalText+=" "+t;else interim+=t;
+    }
+    $("live").textContent=(finalText+" "+interim).trim();
+  };
+  rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("state").textContent="Izin mikrofon ditolak. Aktifkan mikrofon di browser.";recording=false;ui()}
+    else if(e.error!=="no-speech"&&e.error!=="aborted")$("state").textContent="Terjadi kesalahan: "+e.error;
+  };
+  rec.onend=()=>{if(recording){try{rec.start()}catch(e){}}else finish()};
+  recording=true;ui();
+  try{rec.start()}catch(e){recording=false;ui()}
+}
+function stop(){
+  recording=false;ui();
+  try{rec.stop()}catch(e){finish()}
+  clearTimeout(stopTimer);stopTimer=setTimeout(finish,2500);
+}
+let graded=false;
+function finish(){
+  clearTimeout(stopTimer);
+  if(mr&&mr.state!=="inactive"){
+    mr.onstop=()=>{const p=$("player");p.src=URL.createObjectURL(new Blob(chunks,{type:mr.mimeType||"audio/webm"}));p.classList.remove("hidden")};
+    try{mr.stop()}catch(e){}
+  }
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  grade(finalText||$("live").textContent);
+}
+function ui(){
+  const b=$("recBtn");
+  b.textContent=recording?"⏹":"🎤";b.classList.toggle("rec",recording);
+  $("micLabel").textContent=recording?"Merekam... ketuk lagi jika sudah selesai":"Ketuk untuk mulai merekam";
+  $("state").textContent=recording?(mode==="ar"?"Bacalah hadis dengan jelas":"Sebutkan arti hadis dengan jelas"):"";
+}
+function sound(good){
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)();
+    (good?[523,659,784,1047]:[330,262]).forEach((f,i)=>{
+      const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(c.destination);
+      const t=c.currentTime+i*.14;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.26);
+    });
+  }catch(e){}
+}
+function confetti(){
+  for(let k=0;k<28;k++){
+    const c=document.createElement("span");c.className="confetti";c.textContent=["⭐","🎉","✨","🌙","💎"][k%5];
+    c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(c);
+    setTimeout(()=>c.remove(),3500);
+  }
+}
+function grade(text){
+  $("result").classList.remove("hidden");
+  if(!norm(text)){
+    $("score").textContent="–";$("fg").style.strokeDashoffset=408;$("attRank").textContent="🎤 Suara belum terdengar";$("stat").innerHTML="";
+    $("stars").textContent="";$("fb").textContent="Coba lagi dengan suara lebih jelas dan dekat ke mikrofon.";$("detail").textContent="";$("xpGain").textContent="";
+    return;
+  }
+  const r=compare(words.map(w=>w.textContent),text);
+  words.forEach((w,i)=>{w.classList.remove("ok","no","miss");w.classList.add(r.ok[i]?"ok":"no")});
+  if(r.firstBad>=0)words[r.firstBad].classList.add("miss");
+  $("stat").innerHTML="<span>✅ Urut benar dari awal: "+r.streakWords+" kata</span>"+(r.firstBad>=0?"<span>🟠 Mulai keliru di kata ke-"+(r.firstBad+1)+"</span>":"<span>🏁 Lengkap sampai kata terakhir</span>");
+  $("textCard").classList.remove("blur");$("idCard").classList.remove("blur");
+  $("score").textContent=r.score;
+  const fg=$("fg");fg.style.stroke=r.score>=90?"var(--green)":r.score>=65?"#d97706":"var(--red)";
+  requestAnimationFrame(()=>fg.style.strokeDashoffset=408*(1-r.score/100));
+  $("attRank").textContent=attemptRank(r.score);
+  $("stars").textContent=r.score>=90?"⭐⭐⭐":r.score>=65?"⭐⭐":r.score>=30?"⭐":"";
+  $("fb").textContent=r.score>=100?"Masya Allah, sempurna dari awal sampai akhir! 🌟":r.score>=90?"Bagus sekali! Sedikit lagi sempurna.":r.score>=65?"Lumayan! Ulangi mulai dari kata yang oranye ya.":"Ayo belajar lagi. Baca teksnya dulu, lalu coba lagi.";
+  $("detail").textContent=r.matched+" dari "+r.total+" kata sesuai"+(r.extra?" · "+r.extra+" kata tambahan":"");
+  if(cur!==CUSTOM){
+    const old=getB(mode,cur),beforeRank=renderRank();
+    if(r.score>old){
+      try{localStorage.setItem(key(mode,cur),r.score)}catch(e){}
+      $("xpGain").textContent="+"+(r.score-old)+" poin baru! 🔥";
+    }else $("xpGain").textContent="Skor terbaikmu masih "+old+". Coba lampaui!";
+    const afterRank=renderRank();
+    if(afterRank>beforeRank)$("xpGain").textContent+="  ⬆️ Naik rank: "+RANKS[afterRank].ico+" "+RANKS[afterRank].n+"!";
+    fillPick();showBest();
+  }
+  sound(r.score>=65);if(r.score>=90)confetti();
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* ===== event ===== */
+$("recBtn").onclick=()=>recording?stop():start();
+$("cat").onchange=()=>setCat($("cat").value);
+$("tabAr").onclick=()=>setMode("ar");$("tabId").onclick=()=>setMode("id");
+$("hideTog").onclick=()=>setHidden(!hidden);
+$("hideTog").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();setHidden(!hidden)}};
+$("pick").onchange=()=>{if(recording)return;cur=+$("pick").value;$("customBox").classList.toggle("hidden",cur!==CUSTOM);renderText()};
+$("cAr").oninput=$("cId").oninput=renderText;
+{const pr=problem();if(pr){$("noSR").textContent=pr;$("noSR").classList.remove("hidden")}}
+fillPick();renderRank();renderText();
+</script>
+</body>
+</html>
